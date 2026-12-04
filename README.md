@@ -24,26 +24,46 @@ These photographs represent implementation evidence and should not be interprete
 ![Customer Billing Interface and Weighing Setup](docs/images/prototype-closeup.jpg)
 
 ---
+## System Workflow
 
+The following workflow illustrates the integration of computer vision, weight measurement, database operations, and automated billing.
+
+```mermaid
 flowchart TD
-    A(["Customer Places Vegetable"]) --> B["Raspberry Pi Camera"]
-    B --> C["Image Preprocessing"]
-    C --> D["YOLOv11 Detection"]
-    D --> E["Vegetable Identification"]
+    A(["Customer Places Vegetable"])
+    B["Raspberry Pi Camera"]
+    C["Image Preprocessing"]
+    D["YOLOv11 Detection"]
+    E["Vegetable Identification"]
 
-    A --> F["Load Cell + HX711"]
-    F --> G["Weight Measurement"]
+    F["Load Cell + HX711"]
+    G["Weight Measurement"]
 
-    E --> H["Raspberry Pi 4 Processing"]
+    H["Raspberry Pi 4 Processing"]
+    I[("MariaDB Price Retrieval")]
+    J["Billing Calculation<br/>Weight × Price per kg"]
+    K["Tkinter GUI Display"]
+    L["Invoice Generation"]
+    M[("Transaction Data Storage")]
+    N(["Billing Completed"])
+
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+
+    A --> F
+    F --> G
+
+    E --> H
     G --> H
 
-    H --> I[("MariaDB Price Retrieval")]
-    I --> J["Billing Calculation<br/>Weight × Price per kg"]
-
-    J --> K["Tkinter GUI Display"]
-    K --> L["Invoice Generation"]
-    L --> M[("Transaction Data Storage")]
-    M --> N(["Billing Completed"])
+    H --> I
+    I --> J
+    J --> K
+    K --> L
+    L --> M
+    M --> N
 
     classDef customer fill:#E0F2FE,stroke:#0284C7,color:#0C4A6E,stroke-width:2px
     classDef vision fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-width:2px
@@ -59,7 +79,7 @@ flowchart TD
     class H processing
     class I,M database
     class J,K,L billing
-
+```
 ## Main Objectives
 
 - Automate vegetable identification using computer vision.
