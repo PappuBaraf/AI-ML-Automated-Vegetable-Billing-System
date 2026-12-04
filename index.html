@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI &amp; ML-Based Vegetable Detection and Automated Billing System</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: #193329;
+      background: #f3f7f1;
+      font-synthesis: none;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      padding: 38px 20px;
+      background:
+        radial-gradient(ellipse at 8% 0%, #e1efdc 0, transparent 38%),
+        #f3f7f1;
+    }
+
+    button, input { font: inherit; }
+
+    .app {
+      width: min(100%, 930px);
+      margin: 0 auto;
+      padding: 28px;
+      border: 1px solid #e0e9dd;
+      border-radius: 22px;
+      background: #fff;
+      box-shadow: 0 16px 48px #233c2c12;
+    }
+
+    .header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 14px; }
+
+    .brand-icon {
+      display: grid;
+      width: 52px;
+      height: 52px;
+      flex: 0 0 52px;
+      place-items: center;
+      border-radius: 16px;
+      background: #eaf5e9;
+      font-size: 27px;
+    }
+
+    h1 { margin: 0; font-size: clamp(18px, 2.8vw, 25px); letter-spacing: -.5px; line-height: 1.2; }
+    .subtitle { margin: 5px 0 0; color: #758276; font-size: 14px; }
+
+    .offline-badge {
+      padding: 7px 10px;
+      border: 1px solid #cfe4cf;
+      border-radius: 999px;
+      background: #eff8ed;
+      color: #397248;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      margin-bottom: 18px;
+      padding: 10px 14px;
+      border: 1px solid #e7eee4;
+      border-radius: 12px;
+      background: #f8faf7;
+      color: #627064;
+      font-size: 14px;
+    }
+
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #62a66b; }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid #e9eee7;
+      border-radius: 13px;
+    }
+
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th { padding: 13px 15px; background: #f7f9f6; color: #788477; font-size: 12px; font-weight: 700; }
+    td { padding: 15px; border-top: 1px solid #edf0eb; color: #34443a; font-size: 14px; }
+    th:not(:first-child), td:not(:first-child) { text-align: right; }
+    .empty { padding: 52px 16px; color: #8a948a; text-align: center !important; }
+    .empty-icon { display: block; margin-bottom: 10px; font-size: 29px; }
+    .remove-button { border: 0; background: none; color: #a5544c; cursor: pointer; font-size: 13px; }
+
+    .summary {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 22px;
+      padding: 19px 6px 21px;
+      color: #657165;
+      font-size: 14px;
+    }
+
+    .total { color: #183728; font-size: 24px; font-weight: 750; }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .button {
+      min-height: 43px;
+      padding: 0 16px;
+      border: 1px solid #e0e8de;
+      border-radius: 10px;
+      background: #fff;
+      color: #3b4b3e;
+      cursor: pointer;
+      font-weight: 650;
+      transition: background .15s, transform .15s, border-color .15s;
+    }
+
+    .button:hover { transform: translateY(-1px); background: #f7faf6; border-color: #cbd9c7; }
+    .button:focus-visible, input:focus-visible { outline: 3px solid #a9d8a6; outline-offset: 2px; }
+    .button-primary { border-color: #317444; background: #317444; color: #fff; }
+    .button-primary:hover { border-color: #27643a; background: #27643a; }
+    .button-quiet { margin-left: auto; }
+    .footer { margin-top: 18px; color: #8a948a; font-size: 12px; text-align: center; }
+
+    dialog {
+      width: min(420px, calc(100% - 32px));
+      padding: 24px;
+      border: 1px solid #e2eae0;
+      border-radius: 18px;
+      box-shadow: 0 20px 70px #15251c30;
+    }
+
+    dialog::backdrop { background: #10201570; backdrop-filter: blur(2px); }
+    dialog h2 { margin: 0 0 6px; font-size: 20px; }
+    dialog p { margin: 0 0 18px; color: #788477; font-size: 14px; }
+    .field { display: grid; gap: 7px; margin: 14px 0; color: #465448; font-size: 13px; font-weight: 650; }
+    .field input { width: 100%; height: 42px; padding: 0 11px; border: 1px solid #dfe7dd; border-radius: 9px; }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 20px; }
+
+    @media (max-width: 560px) {
+      body { padding: 16px 10px; }
+      .app { padding: 18px 14px; border-radius: 16px; }
+      .header { align-items: flex-start; flex-wrap: wrap; }
+      .brand { flex: 1 1 100%; }
+      .brand-icon { width: 43px; height: 43px; flex-basis: 43px; }
+      .subtitle { font-size: 12px; }
+      .offline-badge { margin-left: 57px; font-size: 11px; }
+      th, td { padding: 12px 9px; }
+      .button { flex: 1 1 45%; padding: 0 9px; font-size: 13px; }
+      .button-quiet { margin-left: 0; }
+      .summary { gap: 12px; }
+      .total { font-size: 21px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🥬</div>
+        <div>
+          <h1>AI &amp; ML-Based Vegetable Detection and Automated Billing System</h1>
+          <p class="subtitle">Vegetable weighing and billing</p>
+        </div>
+      </div>
+      <span class="offline-badge">OFFLINE VERSION</span>
+    </header>
+
+    <div class="status" id="status" role="status" aria-live="polite">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span id="status-text">Ready. Add an item to get started.</span>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Vegetable</th>
+            <th scope="col">Weight (kg)</th>
+            <th scope="col">Rate / kg</th>
+            <th scope="col">Amount</th>
+            <th scope="col"><span class="sr-only">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody id="items">
+          <tr id="empty-row">
+            <td class="empty" colspan="5"><span class="empty-icon" aria-hidden="true">🧺</span>Your bill is empty. Add an item below.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="summary">
+      <span id="item-count">0 items</span>
+      <span class="total" id="total">₹0.00</span>
+    </div>
+
+    <div class="actions">
+      <button class="button button-primary" id="add-item" type="button">＋ Add Sample Item</button>
+      <button class="button" id="finish" type="button">Finish &amp; Print Bill</button>
+      <button class="button" id="clear" type="button">Clear Bill</button>
+      <button class="button button-quiet" id="admin" type="button">Manage Prices</button>
+    </div>
+    <p class="footer">Offline version — sample items and prices are not connected to a camera, scale, or database, and are not saved.</p>
+  </main>
+
+  <dialog id="price-dialog">
+    <form id="price-form">
+      <h2>Manage prices</h2>
+      <p>Prices apply to this page session only and are not saved to a database.</p>
+      <label class="field">Vegetable name
+        <input id="price-name" name="name" maxlength="60" placeholder="e.g. Tomato" required>
+      </label>
+      <label class="field">Rate per kg (₹)
+        <input id="price-rate" name="rate" type="number" min="0.01" step="0.01" placeholder="e.g. 40.00" required>
+      </label>
+      <div class="dialog-actions">
+        <button class="button" id="cancel-price" type="button">Cancel</button>
+        <button class="button button-primary" type="submit">Save price</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="receipt-dialog">
+    <h2>Bill preview</h2>
+    <p>This bill is for preview only; it is not saved as an invoice.</p>
+    <pre id="receipt" style="overflow:auto; padding:14px; border-radius:10px; background:#f7f9f6; font:13px/1.7 Consolas,monospace"></pre>
+    <div class="dialog-actions">
+      <button class="button" id="close-receipt" type="button">Close</button>
+      <button class="button button-primary" id="print" type="button">Print</button>
+    </div>
+  </dialog>
+
+  <script>
+    (() => {
+      const prices = new Map([
+        ["Tomato", 40],
+        ["Potato", 30],
+        ["Onion", 35],
+        ["Carrot", 50],
+        ["Cabbage", 28]
+      ]);
+      const sampleItems = [
+        { name: "Tomato", weight: 0.75 },
+        { name: "Potato", weight: 1.2 },
+        { name: "Onion", weight: 0.5 },
+        { name: "Carrot", weight: 0.4 },
+        { name: "Cabbage", weight: 0.8 }
+      ];
+      const items = [];
+      const body = document.getElementById("items");
+      const statusText = document.getElementById("status-text");
+      const totalText = document.getElementById("total");
+      const itemCount = document.getElementById("item-count");
+      const priceDialog = document.getElementById("price-dialog");
+      const priceForm = document.getElementById("price-form");
+      const receiptDialog = document.getElementById("receipt-dialog");
+      let nextSample = 0;
+
+      const money = (value) => `₹${value.toFixed(2)}`;
+
+      function render() {
+        body.replaceChildren();
+        if (items.length === 0) {
+          const row = document.createElement("tr");
+          row.id = "empty-row";
+          const cell = document.createElement("td");
+          cell.className = "empty";
+          cell.colSpan = 5;
+          cell.textContent = "🧺  Your bill is empty. Add an item below.";
+          row.append(cell);
+          body.append(row);
+        } else {
+          items.forEach((item, index) => {
+            const row = document.createElement("tr");
+            const cells = [
+              item.name,
+              item.weight.toFixed(3),
+              money(item.rate),
+              money(item.weight * item.rate)
+            ];
+            cells.forEach((text) => {
+              const cell = document.createElement("td");
+              cell.textContent = text;
+              row.append(cell);
+            });
+            const action = document.createElement("td");
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.className = "remove-button";
+            remove.textContent = "Remove";
+            remove.setAttribute("aria-label", `Remove ${item.name}`);
+            remove.addEventListener("click", () => {
+              items.splice(index, 1);
+              render();
+              statusText.textContent = `${item.name} removed from the bill.`;
+            });
+            action.append(remove);
+            row.append(action);
+            body.append(row);
+          });
+        }
+
+        const total = items.reduce((sum, item) => sum + item.weight * item.rate, 0);
+        totalText.textContent = money(total);
+        itemCount.textContent = `${items.length} ${items.length === 1 ? "item" : "items"}`;
+      }
+
+      document.getElementById("add-item").addEventListener("click", () => {
+        const sample = sampleItems[nextSample % sampleItems.length];
+        nextSample += 1;
+        const rate = prices.get(sample.name);
+        if (rate === undefined) {
+          statusText.textContent = `Set a price for ${sample.name} before adding it.`;
+          return;
+        }
+        items.push({ ...sample, rate });
+        render();
+        statusText.textContent = `${sample.name} added (${sample.weight.toFixed(3)} kg).`;
+      });
+
+      document.getElementById("clear").addEventListener("click", () => {
+        items.length = 0;
+        render();
+        statusText.textContent = "Bill cleared. No sale was saved.";
+      });
+
+      document.getElementById("finish").addEventListener("click", () => {
+        if (items.length === 0) {
+          statusText.textContent = "Add at least one sample item before previewing a bill.";
+          return;
+        }
+        const lines = [
+          "AI & ML-BASED VEGETABLE DETECTION AND AUTOMATED BILLING SYSTEM",
+          new Date().toLocaleString(),
+          "--------------------------------",
+          ...items.map((item) =>
+            `${item.name}  ${item.weight.toFixed(3)} kg × ${money(item.rate)} = ${money(item.weight * item.rate)}`
+          ),
+          "--------------------------------",
+          `TOTAL  ${totalText.textContent}`,
+          "",
+          "Not a saved or real invoice."
+        ];
+        document.getElementById("receipt").textContent = lines.join("\n");
+        receiptDialog.showModal();
+      });
+
+      document.getElementById("admin").addEventListener("click", () => priceDialog.showModal());
+      document.getElementById("cancel-price").addEventListener("click", () => priceDialog.close());
+      priceForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const name = document.getElementById("price-name").value.trim();
+        const rate = Number(document.getElementById("price-rate").value);
+        if (!name || !Number.isFinite(rate) || rate <= 0) return;
+        prices.set(name, rate);
+        priceDialog.close();
+        priceForm.reset();
+        statusText.textContent = `Price updated for ${name}: ${money(rate)} per kg.`;
+      });
+      document.getElementById("close-receipt").addEventListener("click", () => receiptDialog.close());
+      document.getElementById("print").addEventListener("click", () => window.print());
+      render();
+    })();
+  </script>
+  <style>
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    @media print {
+      body { padding: 0; background: #fff; }
+      .app { width: 100%; padding: 0; border: 0; box-shadow: none; }
+      .header, .status, .table-wrap, .summary, .actions, .footer { display: none !important; }
+      #receipt-dialog[open] { position: static; display: block; width: 100%; max-width: none; border: 0; box-shadow: none; }
+      #receipt-dialog .dialog-actions, #receipt-dialog p { display: none; }
+    }
+  </style>
+</body>
+</html>
