@@ -27,42 +27,40 @@ These photographs represent implementation evidence and should not be interprete
 
 ## System Workflow
 
-```text
-       Customer Places Vegetable
-                  |
-                  v
-          Raspberry Pi Camera
-                  |
-                  v
-          Image Preprocessing
-                  |
-                  v
-           YOLO Detection
-                  |
-                  v
-        Vegetable Identification
-                  |
-                  v
-        Load Cell + HX711
-                  |
-                  v
-           Weight Measurement
-                  |
-                  v
-         MariaDB Price Retrieval
-                  |
-                  v
-          Billing Calculation
-                  |
-                  v
-           Tkinter GUI Display
-                  |
-                  v
-          Invoice Generation
-                  |
-                  v
-        Transaction Data Storage
-```
+flowchart TD
+    A(["Customer Places Vegetable"]) --> B["Raspberry Pi Camera"]
+    B --> C["Image Preprocessing"]
+    C --> D["YOLOv11 Detection"]
+    D --> E["Vegetable Identification"]
+
+    A --> F["Load Cell + HX711"]
+    F --> G["Weight Measurement"]
+
+    E --> H["Raspberry Pi 4 Processing"]
+    G --> H
+
+    H --> I[("MariaDB Price Retrieval")]
+    I --> J["Billing Calculation<br/>Weight × Price per kg"]
+
+    J --> K["Tkinter GUI Display"]
+    K --> L["Invoice Generation"]
+    L --> M[("Transaction Data Storage")]
+    M --> N(["Billing Completed"])
+
+    classDef customer fill:#E0F2FE,stroke:#0284C7,color:#0C4A6E,stroke-width:2px
+    classDef vision fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-width:2px
+    classDef hardware fill:#D1FAE5,stroke:#059669,color:#064E3B,stroke-width:2px
+    classDef processing fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
+    classDef database fill:#F3E8FF,stroke:#9333EA,color:#581C87,stroke-width:2px
+    classDef billing fill:#FFE4E6,stroke:#E11D48,color:#881337,stroke-width:2px
+    classDef completed fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
+
+    class A,N customer
+    class B,C,D,E vision
+    class F,G hardware
+    class H processing
+    class I,M database
+    class J,K,L billing
 
 ## Main Objectives
 
