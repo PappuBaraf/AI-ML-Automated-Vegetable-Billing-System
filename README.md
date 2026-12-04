@@ -25,8 +25,6 @@ These photographs represent implementation evidence and should not be interprete
 
 ---
 
-## System Workflow
-
 flowchart TD
     A(["Customer Places Vegetable"]) --> B["Raspberry Pi Camera"]
     B --> C["Image Preprocessing"]
